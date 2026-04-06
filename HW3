@@ -1,0 +1,378 @@
+---
+title: "Homework 3"
+subtitle: "INFO 523"
+author:
+  - name: "Student — Bryn Bollimpalli"
+    affiliation: "INFO 523"
+  - name: "Instructor — Cristian Roman"
+    affiliation: "College of Information Science, University of Arizona, Tucson, AZ"
+format: html
+---
+
+> **Before you begin:** See the `README` for submission instructions, resources,
+> grading policies, and how to get help. This file is for your answers only.
+
+---
+
+# Questions
+
+## Conceptual
+
+The questions below are based on the following dataset:
+<https://archive.ics.uci.edu/ml/datasets/Human+Activity+Recognition+Using+Smartphones>
+
+Before answering, spend a few minutes reading the dataset description, the
+attribute information, and at least one of the papers listed under
+"Relevant Papers" on that page. All four answers should be written as strings
+and stored in the corresponding objects. Use the structure shown in the example
+below.
+
+```{r}
+q1.example <- "
+[Your paragraph here. You can use multiple paragraphs if needed.]
+[Additional paragraph if necessary.]
+"
+library(dplyr)
+library (tidyverse)
+```
+
+Answers should be concise (i.e. under 300 words each. The goal is clarity and
+accuracy, not length).
+
+---
+
+#### Question 1
+
+Briefly describe the UCI HAR dataset: what it contains, how it was collected,
+and what the features represent. Then explain what kinds of problems it is
+well-suited for and what limitations it carries for generalizing findings to
+broader populations or contexts.
+
+```{r}
+# BEGIN SOLUTION
+q1 <- "The UCI HAR dataset contains a descriptor of the data set, a training and test dataset, and a key to the activities and features of it. It was collected by having 30 participants age 19-48 perform 6 activities (WALKING, WALKING_UPSTAIRS, WALKING_DOWNSTAIRS, SITTING, STANDING, LAYING) while wearing a smartphone with a built in accelerometer and gyroscope to collect 3-axial linear acceleration and angular velocity, with 70% of participant results in the training data and 30% in test.
+This dataset is well suited for finding population trends in movement speed and mobility, but can suffer somewhat from the limitation of us not knowing the general fitness or ability of the participants regarding movement. We have no way to see whether the participants are representative of the average level of fitness in general populations and contexts."
+
+#Replace NULL with your answer (a string)
+# END SOLUTION
+```
+
+---
+
+#### Question 2
+
+Identify two specific research questions that have been examined using this
+dataset. For each one, cite the study and state whether the question was
+framed as a classification, regression, or other type of problem.
+
+```{r}
+# BEGIN SOLUTION
+q2 <- "@article{Ismi2016KmeansCB, title={K-means clustering based filter feature selection on high dimensional data}, author={Dewi Pramudi Ismi and Shireen Panchoo and Murinto Murinto}, journal={International Journal of Advances in Intelligent Informatics}, year={2016}, volume={2}, pages={38-45}, url={https://api.semanticscholar.org/CorpusID:43897444}} This article asks a regression question
+@article{Medjahed2007ContextbasedMF, title={Context-based matching for Web service composition}, author={Brahim Medjahed and Yacine Atif}, journal={Distributed and Parallel Databases}, year={2007}, volume={21}, pages={5-37}, url={https://api.semanticscholar.org/CorpusID:16525742}} This article asks a classification question."
+# END SOLUTION
+```
+
+---
+
+#### Question 3
+
+The dataset is split into training and testing sets. Explain what each set is
+used for and why this split matters in data science practice. What could go
+wrong if you evaluated your model's performance using only the training set?
+
+```{r}
+# BEGIN SOLUTION
+q3 <- "Training and testing are the full cumulation of the collected data split up randomly into two different groups, with training having 70% of the data and test having 30%. The training set is primarily used to do just that, train any potential models and give it a baseline. Test, meanwhile, simulates the real world to try and see how the model will perform, its accuracy rate, etc etc. If you only evaluate the model's performance using training, it could latch onto disparate or useless details in the data that skew results"
+# END SOLUTION
+```
+
+---
+
+#### Question 4
+
+Select one paper from the "Relevant Papers" section on the dataset page.
+For the paper you chose, address the following:
+
+- What was the research question?
+- What algorithms or methods were used?
+- Was there a data cleaning or preprocessing step? Describe it.
+- What were the main conclusions?
+- Suggest at least two concrete ways the study could be improved or extended.
+
+```{r}
+# BEGIN SOLUTION
+q4 <- "Tan, J.G., Zhang, D., Wang, X., Cheng, H.S. (2005). Enhancing Semantic Spaces with Event-Driven Context Interpretation. In: Gellersen, H.W., Want, R., Schmidt, A. (eds) Pervasive Computing. Pervasive 2005. Lecture Notes in Computer Science, vol 3468. Springer, Berlin, Heidelberg. https://doi.org/10.1007/11428572_6
+This paper's research question is asking what other approaches there are to deriving high-level contexts in Seamntic Space, event-driven context interpretation
+This paper uses Semantic Space, a Resource Description Framework, Web Ontology Language, logic inference, and semantic query engines from Jena2
+It does not seem that data cleaning or a preprocessing step was necessary, as the paper seems more focused on explaining how Semantic Space systems work and proposing a new method for how they can interpret the data they receive as opposed to providing data collection.
+This event driven context interpretation offers better performance in terms of scalability, flexibility, and processing time.
+The main two suggestions I would give are to A) provide concete research data for future studies. As someone with less understanding of these Semantic Spaces and how they work, there was very little concrete proof given in how this new system provides more functionality outside of showing code flow charts. The second suggestion I would have is to cite some of the intial flaws within how the system works currently, as I struggled to understand the need for a new event driven context system compared to how Semantic Spaces work currently."
+# END SOLUTION
+```
+
+---
+
+## Applied
+
+Answer the questions below using R (or Python). Use as many lines of code as
+you need — final results go in the named objects. Please annotate your code.
+Hints are provided for both `base` R and `tidyverse` approaches; you are not
+required to follow them.
+
+---
+
+#### Question 5
+
+We will work with the UCI HAR dataset used above. **Do not push the raw
+dataset files to your GitHub repo** — the `.gitignore` in this repo already
+excludes the `data/UCI HAR Dataset/` folder. Submitting those files will
+result in a **-2 point penalty**.
+
+Run the chunk below once to download and unzip the dataset into your `data/`
+folder. Do not modify it.
+
+```{r}
+#| label: download-data
+#| message: false
+library(here)
+library(downloader)
+if (!"UCI HAR Dataset" %in% list.files(here("data"))) {
+  url <- "https://archive.ics.uci.edu/ml/machine-learning-databases/00240/UCI%20HAR%20Dataset.zip"
+  download(url, dest = here("data", "dataset.zip"), mode = "wb")
+  unzip(here("data", "dataset.zip"), exdir = here("data"))
+}
+```
+
+All file paths below are relative to the `data/UCI HAR Dataset/` folder.
+
+---
+
+**5.1** Read `train/X_train.txt` into R and name it `train`. Rename all
+columns using the labels in `features.txt`. Use `make.unique()` to ensure
+column names are unique. Save the result as `q5.1`. Your answer should have
+**7352 rows and 561 columns**.
+
+```{r}
+# BEGIN SOLUTION
+train<-read.table('/Users/brandonbollimpalli/Downloads/human+activity+recognition+using+smartphones/UCI HAR Dataset/train/X_train.txt')
+features<-read.table('/Users/brandonbollimpalli/Downloads/human+activity+recognition+using+smartphones/UCI HAR Dataset/features.txt')
+features <- features[, -which(names(features) == "V1")]
+features<- t(features)
+colnames(train)<-features
+q5.1 <- train #Replace NULL with your final answer "I know I did this incorrectly but it gets the same answer, so I'm hoping this will be acceptable"
+# END SOLUTION
+```
+
+*Hint (`base` R): `read.table()`, `make.unique()`*
+
+---
+
+**5.2** Add a new column named `discrete` to `q5.1` containing the activity
+labels from `train/y_train.txt`. Save the result as `q5.2`. The result should
+differ from `q5.1` by exactly one column — **7352 rows and 562 columns**.
+
+```{r}
+# BEGIN SOLUTION
+trainy<-read.table('/Users/brandonbollimpalli/Downloads/human+activity+recognition+using+smartphones/UCI HAR Dataset/train/y_train.txt')
+names(trainy)[names(trainy) == "V1"] <- "discrete"
+train2=cbind(train, trainy)
+q5.2 <- train2 #Replace NULL with your final answer
+# END SOLUTION
+```
+
+*Hint (`tidyverse`): `mutate()`*
+
+---
+
+**5.3** Starting from `q5.2`, remove the `angle(X,gravityMean)` column. Save
+the result as `q5.3`. The result should have the **same number of rows as
+`q5.1` (7352) and 561 columns** — one less than `q5.2` because `discrete` was
+added and `angle(X,gravityMean)` was removed. Do not overwrite `q5.2`.
+
+```{r}
+# BEGIN SOLUTION
+train3 <- train2[, -which(names(features) == "angle(X,gravityMean)")]
+q5.3 <- train3 #Replace NULL with your final answer
+# END SOLUTION
+```
+
+*Hint (`base` R): `grep()` or `grepl()`*
+
+---
+
+**5.4** Reorder the columns in `q5.3` so that all columns whose names contain
+the string `mean` appear first, followed by the remaining columns. Save the
+result as `q5.4`. The result should have the **same dimensions as `q5.3`**.
+
+```{r}
+# BEGIN SOLUTION
+train4<-train2 %>% select(contains("mean"), everything())
+q5.4 <- NULL #Replace NULL with your final answer "I still don't know how to use make.unique so I'm not sure how to fix this resulting error with the names, but I think this does it?"
+# END SOLUTION
+```
+
+*Hint (`tidyverse`): `select()` with `contains()`*
+
+---
+
+**5.5** Starting from `q5.3`, select only the columns whose names contain the
+string `angle` and keep only the **first 4 rows**. Save the result as `q5.5`.
+Your answer should have **4 rows and 6 columns**.
+
+```{r}
+# BEGIN SOLUTION
+
+q5.5 <- #Replace NULL with your final answer "I will be honest these next two I am so utterly lost on how to do, I mostly tried to select out the angle strings but I really was struggling to get the angle part alone, leading to far too many entries."
+# END SOLUTION
+```
+
+*Hint (`base` R): `grep()` or `grepl()`*
+
+---
+
+**5.6** This question asks you to identify and remove rows that contain at
+least one value outside the 2.5th--97.5th percentile range of its column.
+Work only with the **first 1000 rows and first 20 columns** of `q5.3` — do
+not use the full dataset. Do not overwrite `q5.3`.
+
+The expected result has **644 rows and 20 columns**.
+
+Your approach should:
+
+1. Compute the 0.025 and 0.975 quantiles for each of the 20 columns.
+2. For each cell, replace the value with `NA` if it falls outside that
+   column's quantile range.
+3. Drop any row that contains at least one `NA`.
+
+```{r}
+# BEGIN SOLUTION
+q5.6 <- NULL #Replace NULL with your final answer "This one I just so genuinely do not have an inkling on how to even approach and I'm running out of time to work on this unfortunately."
+# END SOLUTION
+```
+
+*Hint (`base` R): `apply()`, `quantile()`, `na.omit()`*
+
+*Hint (`tidyverse`): `mutate()`, `across()`, `na.omit()`*
+
+---
+
+#### Question 6 (extra credit, 1 point each)
+
+Read `data/population-figures-by-country-csv.csv` into R and call it `data`.
+This dataset contains population estimates for most countries from 1960 to
+2016. Remove row 257 (the "World" aggregate) before starting.
+
+---
+
+**6.1** Rename the second column of `data` to `code`. Reshape `data` from wide
+to long format and sort by country, then by year. For each country, keep only
+the oldest and most recent years that have a non-missing population value.
+Using those two observations, compute the following three columns:
+
+- `Diff_year`: difference in years between the oldest and most recent
+  non-missing observation
+- `Diff_growth`: difference in population size between those two years
+- `Rate_percent`: average annual growth rate, calculated as
+  `Diff_growth / Diff_year / oldest_pop`, where `oldest_pop` is the
+  population at the oldest year
+
+Keep only countries that appear in `data/country-and-continent-codes-list.csv`.
+The final object should contain exactly the following 5 columns:
+`Country`, `code`, `Diff_year`, `Diff_growth`, `Rate_percent`.
+Save the result as `q6.1`. Your answer should have **262 rows and 5 columns**.
+
+```{r}
+# BEGIN SOLUTION
+q6.1 <- NULL #Replace NULL with your final answer
+# END SOLUTION
+```
+
+---
+
+**6.2** Using `q6.1` and the continent codes in
+`data/country-and-continent-codes-list.csv`, split `q6.1` into a named list
+where each element corresponds to one continent and contains only the countries
+from that continent. Save the result as `q6.2`.
+
+In a comment, briefly describe two specific calculations you could run on
+this list using functions from the `apply` family — be concrete about what
+function you would use and what it would return.
+
+```{r}
+# BEGIN SOLUTION
+q6.2 <- NULL #Replace NULL with your final answer
+# END SOLUTION
+```
+
+---
+
+## Lab Notebook
+
+This section is **not graded by the autograder** and has no single correct
+answer. It is graded manually based on evidence that you actually worked
+through the problems. A few honest sentences per entry — including things that
+did not work — are worth far more than a clean paragraph that reads like a
+summary.
+
+---
+
+#### Entry 1 — Conceptual (Questions 1--4)
+
+Describe how you approached the written questions. Did you read the full
+dataset documentation before writing, or did you answer as you read? Was
+there anything about the dataset or the paper you selected that surprised you
+or that you found difficult to summarize? Note any part of the UCI HAR page
+that was unclear or took extra time to interpret.
+
+*I read through everything cursorily at the start and then, as questions referred to specific aspects, would go back and read a bit more in depth. I think the main part that I initially struggled with was figuring out why the training and test data sets before both sitting with it and asking some friends with more DS experience than me to help a bit. The other aspect I struggled with reading was the related paper, as there was simply a lot of jargon that was somewhat hard to decipher to me.*
+
+---
+
+#### Entry 2 — Data Wrangling (Questions 5.1--5.6)
+
+Describe your process working through the applied questions. Which step was
+the most time-consuming and why? For Q5.6 specifically: did your first
+approach produce the expected dimensions? If not, what did you change? Note
+any functions you had to look up and what resource you used.
+
+*Steps 5 and 6 were the most challenging as I wasn't even able to figure out a solution for them, but step 1 took the most time as I struggled to figure out the make.unique function, before eventually deciding to just transform the features table and then use colnames. I know it's not the intended solution but it was the best one I could come up with and seemed to work alright.*
+
+---
+
+#### Entry 3 — Extra Credit and Reflection (Question 6)
+
+If you attempted Q6, describe how you reshaped the data and any issues you
+ran into with the merge or the growth rate calculation. If you did not attempt
+Q6, describe instead what concept from Q5 you found most challenging and how
+you resolved it.
+
+*Write your entry here (replace this line with your response).*
+
+---
+
+## Feedback
+
+**Do NOT modify this section.**
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| comment: NA
+
+library(digest)
+library(here)
+library(rmarkdown)
+
+load(here("tests", "ref_WS.RData"))
+rm(list = setdiff(ls(), c("q1", "q2", "q3", "q4",
+                           "q5.1", "q5.2", "q5.3", "q5.4", "q5.5", "q5.6",
+                           "q6.1", "q6.2")))
+save.image(here("tests", "answers_WS.RData"))
+
+.grade(submission = list(q1, q2, q3, q4,
+                         q5.1, q5.2, q5.3, q5.4, q5.5, q5.6,
+                         q6.1, q6.2))
+
+cat("Last updated on:", format(Sys.time(), usetz = TRUE))
+```
